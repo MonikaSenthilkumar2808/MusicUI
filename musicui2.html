@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Music Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Music Player Container */
+        .music-player {
+            width: 350px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .player-header {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .player-header h1 {
+            font-size: 24px;
+        }
+        
+        /* Album Cover */
+        .album-cover {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .album-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Song Info */
+        .song-info {
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .song-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .song-artist {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: #ecf0f1;
+            border-radius: 3px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 30%;
+            background-color: #3498db;
+            border-radius: 3px;
+        }
+        
+        .time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background-color: #3498db;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .control-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+        }
+        
+        /* Volume Control */
+        .volume-control {
+            padding: 0 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volume-icon {
+            color: #7f8c8d;
+            font-size: 20px;
+        }
+        
+        .volume-slider {
+            flex-grow: 1;
+            height: 6px;
+            background-color: #ecf0f1;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .volume-level {
+            height: 100%;
+            width: 70%;
+            background-color: #3498db;
+            border-radius: 3px;
+        }
+        
+        /* Playlist */
+        .playlist {
+            padding: 0 20px 20px;
+        }
+        
+        .playlist h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .playlist-item {
+            padding: 10px;
+            border-bottom: 1px solid #ecf0f1;
+            cursor: pointer;
+        }
+        
+        .playlist-item:hover {
+            background-color: #f5f7fa;
+        }
+        
+        .playlist-item.active {
+            background-color: #e1f0fa;
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="music-player">
+        <!-- Header -->
+        <div class="player-header">
+            <h1><i class="fas fa-music"></i> Music Player</h1>
+        </div>
+        
+        <!-- Album Cover -->
+        <div class="album-cover">
+            <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Album Cover">
+        </div>
+        
+        <!-- Song Info -->
+        <div class="song-info">
+            <div class="song-title">Happy Day</div>
+            <div class="song-artist">Sunshine Band</div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+            <div class="time">
+                <span class="current-time">1:30</span>
+                <span class="total-time">3:45</span>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <button class="control-btn" id="prev-btn">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            
+            <button class="control-btn play-btn" id="play-btn">
+                <i class="fas fa-pause"></i>
+            </button>
+            
+            <button class="control-btn" id="next-btn">
+                <i class="fas fa-step-forward"></i>
+            </button>
+        </div>
+        
+        <!-- Volume Control -->
+        <div class="volume-control">
+            <div class="volume-icon">
+                <i class="fas fa-volume-down"></i>
+            </div>
+            <div class="volume-slider">
+                <div class="volume-level"></div>
+            </div>
+            <div class="volume-icon">
+                <i class="fas fa-volume-up"></i>
+            </div>
+        </div>
+        
+        <!-- Playlist -->
+        <div class="playlist">
+            <h3>Playlist</h3>
+            <div class="playlist-item active">
+                <strong>Happy Day</strong> - Sunshine Band
+            </div>
+            <div class="playlist-item">
+                <strong>Summer Vibes</strong> - Ocean Waves
+            </div>
+            <div class="playlist-item">
+                <strong>Morning Walk</strong> - Forest Melody
+            </div>
+            <div class="playlist-item">
+                <strong>Chill Beats</strong> - Lofi Studio
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all the buttons and elements we need
+        const playBtn = document.getElementById('play-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.querySelector('.progress');
+        const progressBar = document.querySelector('.progress-bar');
+        const volumeLevel = document.querySelector('.volume-level');
+        const volumeSlider = document.querySelector('.volume-slider');
+        const playlistItems = document.querySelectorAll('.playlist-item');
+        const songTitle = document.querySelector('.song-title');
+        const songArtist = document.querySelector('.song-artist');
+        const currentTime = document.querySelector('.current-time');
+        
+        // Song list with information
+        const songs = [
+            {
+                title: "Happy Day",
+                artist: "Sunshine Band",
+                time: "3:45"
+            },
+            {
+                title: "Summer Vibes",
+                artist: "Ocean Waves",
+                time: "4:20"
+            },
+            {
+                title: "Morning Walk",
+                artist: "Forest Melody",
+                time: "3:10"
+            },
+            {
+                title: "Chill Beats",
+                artist: "Lofi Studio",
+                time: "5:15"
+            }
+        ];
+        
+        // Current song index
+        let currentSongIndex = 0;
+        let isPlaying = true;
+        
+        // Function to update song info
+        function updateSongInfo() {
+            const song = songs[currentSongIndex];
+            songTitle.textContent = song.title;
+            songArtist.textContent = song.artist;
+            document.querySelector('.total-time').textContent = song.time;
+            
+            // Update active playlist item
+            playlistItems.forEach((item, index) => {
+                if (index === currentSongIndex) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+        
+        // Play/Pause button click
+        playBtn.addEventListener('click', function() {
+            isPlaying = !isPlaying;
+            
+            // Change the icon
+            const icon = playBtn.querySelector('i');
+            if (isPlaying) {
+                icon.className = 'fas fa-pause';
+                playBtn.style.backgroundColor = '#3498db';
+            } else {
+                icon.className = 'fas fa-play';
+                playBtn.style.backgroundColor = '#2ecc71';
+            }
+        });
+        
+        // Previous button click
+        prevBtn.addEventListener('click', function() {
+            // Go to previous song, or loop to last if at first song
+            currentSongIndex--;
+            if (currentSongIndex < 0) {
+                currentSongIndex = songs.length - 1;
+            }
+            
+            updateSongInfo();
+            resetProgress();
+            
+            // Visual feedback
+            prevBtn.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                prevBtn.style.transform = 'scale(1)';
+            }, 200);
+        });
+        
+        // Next button click
+        nextBtn.addEventListener('click', function() {
+            // Go to next song, or loop to first if at last song
+            currentSongIndex++;
+            if (currentSongIndex >= songs.length) {
+                currentSongIndex = 0;
+            }
+            
+            updateSongInfo();
+            resetProgress();
+            
+            // Visual feedback
+            nextBtn.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                nextBtn.style.transform = 'scale(1)';
+            }, 200);
+        });
+        
+        // Progress bar click
+        progressBar.addEventListener('click', function(event) {
+            // Calculate where user clicked on the progress bar
+            const clickPosition = event.offsetX;
+            const progressBarWidth = progressBar.clientWidth;
+            
+            // Calculate percentage (0 to 100)
+            const percentage = (clickPosition / progressBarWidth) * 100;
+            
+            // Update the progress
+            progress.style.width = percentage + '%';
+            
+            // Update the time display (simple calculation)
+            updateTimeDisplay(percentage);
+        });
+        
+        // Volume slider click
+        volumeSlider.addEventListener('click', function(event) {
+            // Calculate where user clicked on the volume slider
+            const clickPosition = event.offsetX;
+            const sliderWidth = volumeSlider.clientWidth;
+            
+            // Calculate percentage (0 to 100)
+            const percentage = (clickPosition / sliderWidth) * 100;
+            
+            // Update the volume level
+            volumeLevel.style.width = percentage + '%';
+        });
+        
+        // Playlist item click
+        playlistItems.forEach((item, index) => {
+            item.addEventListener('click', function() {
+                // Change to the clicked song
+                currentSongIndex = index;
+                updateSongInfo();
+                resetProgress();
+                
+                // Make sure player is playing
+                isPlaying = true;
+                playBtn.querySelector('i').className = 'fas fa-pause';
+                playBtn.style.backgroundColor = '#3498db';
+                
+                // Visual feedback
+                item.style.backgroundColor = '#e1f0fa';
+                setTimeout(() => {
+                    item.style.backgroundColor = '';
+                }, 300);
+            });
+        });
+        
+        // Helper function to reset progress to beginning
+        function resetProgress() {
+            progress.style.width = '0%';
+            currentTime.textContent = '0:00';
+        }
+        
+        // Helper function to update time display
+        function updateTimeDisplay(percentage) {
+            // Get total song time in seconds
+            const totalTimeText = songs[currentSongIndex].time;
+            const [minutes, seconds] = totalTimeText.split(':').map(Number);
+            const totalSeconds = minutes * 60 + seconds;
+            
+            // Calculate current time based on percentage
+            const currentSeconds = Math.floor((percentage / 100) * totalSeconds);
+            const displayMinutes = Math.floor(currentSeconds / 60);
+            const displaySeconds = currentSeconds % 60;
+            
+            // Format to show as MM:SS
+            currentTime.textContent = displayMinutes + ':' + (displaySeconds < 10 ? '0' : '') + displaySeconds;
+        }
+        
+        // Simulate song progress when playing
+        setInterval(function() {
+            if (isPlaying) {
+                // Get current progress width
+                let currentWidth = parseFloat(progress.style.width);
+                
+                // If not at the end, increase progress
+                if (currentWidth < 100) {
+                    currentWidth += 0.5; // Increase by 0.5% each interval
+                    progress.style.width = currentWidth + '%';
+                    
+                    // Update time display
+                    updateTimeDisplay(currentWidth);
+                } else {
+                    // If song ended, go to next song
+                    nextBtn.click();
+                }
+            }
+        }, 500); // Update every 500ms (half a second)
+    </script>
+</body>
+</html>
